@@ -41,13 +41,13 @@ ihex = "3.0"
 interoptopus = "0.16"
 interoptopus_csharp = "0.16"
 libc = "0.2"
-nsh-updater = "0.7"
-nsh-core = "0.7"
-nsh-base = { version = "0.7", default-features = false, features = [
+nsh-updater = "0.8"
+nsh-core = "0.8"
+nsh-base = { version = "0.8", default-features = false, features = [
     "editor",
     "plot",
 ] }
-nsh-platform-macos = { version = "0.7", default-features = false, features = [
+nsh-platform-macos = { version = "0.8", default-features = false, features = [
     "editor",
     "plot",
 ] }
@@ -96,7 +96,7 @@ reqwest = { version = "0.13", default-features = false, features = [
     "blocking",
     "rustls",
 ] }
-rmcp = { version = "3.11", default-features = false, features = [
+rmcp = { version = "3", default-features = false, features = [
     "server",
     "macros",
     "transport-io",
@@ -121,10 +121,10 @@ tokio = { version = "1", features = [
     "fs",
 ] }
 tokio-serial = "5.5"
-uniffi = "=0.32.2"
+uniffi = "0.33"
 url = "2"
 uuid = { version = "1", features = ["v4", "serde"] }
-windows = "0.62"
+windows = "0.101"
 
 [profile.release]
 lto = "thin"

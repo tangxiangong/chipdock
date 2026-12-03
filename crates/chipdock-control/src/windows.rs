@@ -23,7 +23,7 @@ use windows::Win32::{
         },
     },
 };
-use windows::core::{PCWSTR, PWSTR};
+use windows::core::{PCWSTR, PWSTR, WIN32_ERROR};
 
 struct LocalMemory(HLOCAL);
 
@@ -35,9 +35,8 @@ impl Drop for LocalMemory {
 }
 
 fn io_error(error: windows::core::Error) -> io::Error {
-    let code = error.code().0 as u32;
-    if code & 0xffff0000 == 0x80070000 {
-        io::Error::from_raw_os_error((code & 0xffff) as i32)
+    if let Some(code) = WIN32_ERROR::from_error(&error) {
+        io::Error::from_raw_os_error(code.0 as i32)
     } else {
         io::Error::other(error)
     }
@@ -172,11 +171,11 @@ pub async fn connect() -> io::Result<NamedPipeClient> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use windows::Win32::Foundation::ERROR_ACCESS_DENIED;
+
     #[test]
     fn typed_api_errors_preserve_win32_error_kind() {
-        let error = io_error(windows::core::Error::from_hresult(
-            windows::core::HRESULT::from_win32(5),
-        ));
+        let error = io_error(ERROR_ACCESS_DENIED.into());
         assert_eq!(error.raw_os_error(), Some(5));
         assert_eq!(error.kind(), io::ErrorKind::PermissionDenied);
     }

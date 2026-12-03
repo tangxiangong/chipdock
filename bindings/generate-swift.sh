@@ -10,4 +10,4 @@ if [[ ! -f "$LIBRARY" ]]; then
 fi
 
 cargo run --locked --manifest-path "$PROJECT_ROOT/Cargo.toml" -p chipdock-bindgen -- \
-    generate --library "$LIBRARY" --language swift --no-format --out-dir "$OUTPUT"
+    generate "$LIBRARY" --language swift --no-format --out-dir "$OUTPUT"

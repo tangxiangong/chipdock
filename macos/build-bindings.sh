@@ -6,8 +6,7 @@ PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export PATH="$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 export MACOSX_DEPLOYMENT_TARGET="${MACOSX_DEPLOYMENT_TARGET:-14.0}"
 GENERATED_DIR="${CHIPDOCK_BINDINGS_DIR:-$PROJECT_ROOT/bindings/generated/swift}"
-RUST_BUILD_DIR="${CHIPDOCK_RUST_TARGET_DIR:-${CARGO_TARGET_DIR:-$PROJECT_ROOT/target}}"
-export CARGO_TARGET_DIR="$RUST_BUILD_DIR"
+export CARGO_TARGET_DIR="${CHIPDOCK_RUST_TARGET_DIR:-${CARGO_TARGET_DIR:-$PROJECT_ROOT/target}}"
 case "${CONFIGURATION:-Debug}" in
     Debug|debug) RUST_PROFILE=debug; CARGO_PROFILE=dev ;;
     Release|release) RUST_PROFILE=release; CARGO_PROFILE=release ;;
@@ -17,6 +16,9 @@ if ! command -v cargo >/dev/null 2>&1; then
     echo 'error: Rust is required. Install it from https://rustup.rs, then build again.' >&2
     exit 1
 fi
+# The shared-cache Cargo publishes artifacts in the target directory it reports.
+RUST_BUILD_DIR="$(cargo metadata --manifest-path "$PROJECT_ROOT/Cargo.toml" --locked --no-deps --format-version 1 \
+    | /usr/bin/plutil -extract target_directory raw -expect string -o - -)"
 mkdir -p "$GENERATED_DIR/include" "$GENERATED_DIR/raw"
 
 escape_dependency() {

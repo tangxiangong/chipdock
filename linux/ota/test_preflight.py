@@ -17,7 +17,8 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
-from preflight import CONTEXT, APP_ID, PREFIX, REF, MAX_BUILD, preflight, check_signing_key, audit_package
+from preflight import (APP_ID, CONTEXT, MAX_BUILD, PREFIX, REF, audit_package, check_cli,
+                       check_signing_key, preflight)
 
 
 def b64(raw):
@@ -135,13 +136,32 @@ class PreflightTests(unittest.TestCase):
         self.existing()
         for change in (lambda d: d.update(id="other.app"),
                        lambda d: d["package"].update(url="../abi-2/ChipDock-3.nshpkg"),
-                       lambda d: d["package"].update(minRuntime="0.8.0"),
+                       lambda d: d["package"].update(minRuntime="0.8.1"),
                        lambda d: d["package"].update(build=True)):
             with self.subTest(change=change):
                 self.feed(5, mutate=change)
                 self.commit()
                 with self.assertRaises(ValueError):
                     self.check(6)
+
+    def test_accepts_package_for_current_runtime(self):
+        """Accept a valid package whose minimum runtime is the bundled runtime."""
+        self.branch()
+        self.feed(5, mutate=lambda d: d["package"].update(minRuntime="0.8.0"))
+        self.commit()
+        self.check(6)
+
+    def test_cli_requires_the_stable_runtime_version(self):
+        """Accept the stable CLI's commit suffix and reject other releases and nightly."""
+        with patch("preflight.subprocess.run") as run:
+            for version in ("nsh 0.8.0", "nsh 0.8.0 (9a8afff)"):
+                with self.subTest(version=version):
+                    run.return_value.stdout = version + "\n"
+                    check_cli()
+            for version in ("nsh 0.7.2 (9a8afff)", "nsh 0.8.0 (9a8afff nightly)"):
+                with self.subTest(version=version), self.assertRaisesRegex(ValueError, "stable NSH CLI 0.8.0"):
+                    run.return_value.stdout = version + "\n"
+                    check_cli()
 
     def test_mismatched_abi_configuration(self):
         self.config["updater"]["url"] = PREFIX + "abi-2/other.app/latest.json"

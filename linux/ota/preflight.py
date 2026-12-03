@@ -1,4 +1,4 @@
-"""Read-only preflight for ChipDock's unified signed NSH 0.7.0 feed."""
+"""Read-only preflight for ChipDock's unified signed NSH feed."""
 
 import base64
 import hashlib
@@ -17,9 +17,9 @@ REF = "refs/heads/chipdock-ota"
 PREFIX = "https://raw.githubusercontent.com/tangxiangong/chipdock/chipdock-ota/"
 APP_ID = "com.tangxiangong.chipdock"
 MAX_BUILD = 2**32 - 1
-CONTEXT = b"nsh-updater-manifest\0"  # nsh-updater 0.7.0
+CONTEXT = b"nsh-updater-manifest\0"  # NSH manifest signature domain separator.
 PACKAGE_PATH = re.compile(r"(abi-[0-9]+)/([^/]+)/ChipDock-([0-9]+)\.nshpkg")
-RUNTIME = (0, 7, 0)  # Cargo.lock at the audited commit; update with NSH.
+RUNTIME = (0, 8, 0)  # Match the NSH release resolved by Cargo.lock.
 
 
 def require(ok, message):
@@ -86,8 +86,11 @@ def verify_manifest(config, body, signature, read_package, audit_package=None):
 
 
 def check_cli():
+    """Require the bundled runtime's stable NSH CLI, raising on version or command failure."""
     version = subprocess.run(["nsh", "--version"], check=True, capture_output=True, text=True).stdout.strip()
-    require(version == "nsh " + ".".join(map(str, RUNTIME)), f"use the pinned NSH CLI, got {version!r}")
+    expected = ".".join(map(str, RUNTIME))
+    require(re.fullmatch(rf"nsh {re.escape(expected)}(?: \([0-9a-f]{{7,40}}\))?", version) is not None,
+            f"use the stable NSH CLI {expected}, got {version!r}")
 
 
 def audit_package(config, package, payload):
