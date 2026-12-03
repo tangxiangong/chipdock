@@ -132,8 +132,7 @@ shellcheck linux/*.sh linux/tests/*.sh
 
   ```sh
   bash linux/build-macos-assets.sh .build/NSHMacAssets
-  python3 linux/ota/entry.py desktop .build/NSHDesktopEntry
-  nsh package .build/NSHDesktopEntry --target macos --icon .build/NSHMacAssets/ChipDock.png -o .build/NSHPackage
+  nsh package linux --target macos --icon .build/NSHMacAssets/ChipDock.png -o .build/NSHPackage
   bash linux/build-macos-assets.sh .build/NSHMacAssets .build/NSHPackage/ChipDock.app
   codesign --force --sign - .build/NSHPackage/ChipDock.app
   codesign --verify --strict .build/NSHPackage/ChipDock.app
